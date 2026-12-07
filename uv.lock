@@ -59,12 +59,12 @@ requires-dist = [
     { name = "python-dotenv", specifier = "==1.2.4" },
     { name = "requests", specifier = "==2.34.2" },
     { name = "tavily-python", specifier = "==0.8.5" },
-    { name = "tree-sitter", specifier = "==0.25.2" },
-    { name = "tree-sitter-go", specifier = "==0.25.0" },
-    { name = "tree-sitter-javascript", specifier = "==0.25.0" },
-    { name = "tree-sitter-php", specifier = "==0.24.1" },
-    { name = "tree-sitter-python", specifier = "==0.25.0" },
-    { name = "tree-sitter-typescript", specifier = "==0.23.2" },
+    { name = "tree-sitter" },
+    { name = "tree-sitter-go" },
+    { name = "tree-sitter-javascript" },
+    { name = "tree-sitter-php" },
+    { name = "tree-sitter-python" },
+    { name = "tree-sitter-typescript" },
     { name = "weasyprint", specifier = "==70.0" },
 ]
 

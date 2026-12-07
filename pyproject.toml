@@ -21,12 +21,12 @@ dependencies = [
     "python-dotenv==1.2.4",
     "Requests==2.34.2",
     "tavily_python==0.8.5",
-    "tree_sitter==0.25.2",
-    "tree_sitter_go==0.25.0",
-    "tree_sitter_javascript==0.25.0",
-    "tree_sitter_php==0.24.1",
-    "tree_sitter_python==0.25.0",
-    "tree_sitter_typescript==0.23.2",
+    "tree_sitter",
+    "tree_sitter_go",
+    "tree_sitter_javascript",
+    "tree_sitter_php",
+    "tree_sitter_python",
+    "tree_sitter_typescript",
     "weasyprint==70.0",
 ]
 
