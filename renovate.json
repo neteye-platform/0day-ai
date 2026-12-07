@@ -1,4 +1,16 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>neteye-platform/repo-commons"]
+  "extends": ["github>neteye-platform/repo-commons"],
+  "packageRules": [
+    {
+      "description": "graphifyy pins tree-sitter <0.26; raise when graphifyy does",
+      "matchPackageNames": ["tree-sitter"],
+      "allowedVersions": "<0.26"
+    },
+    {
+      "description": "graphifyy pins tree-sitter-php <0.25; raise when graphifyy does",
+      "matchPackageNames": ["tree-sitter-php"],
+      "allowedVersions": "<0.25"
+    }
+  ]
 }
