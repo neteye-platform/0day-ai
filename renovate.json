@@ -1,4 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>neteye-platform/repo-commons"]
+  "extends": ["github>neteye-platform/repo-commons"],
+  "packageRules": [
+    {
+      "description": "graphifyy caps the tree-sitter versions: keep them unpinned in pyproject.toml and let lock file maintenance pick the newest compatible ones",
+      "matchPackageNames": ["tree-sitter*"],
+      "enabled": false,
+      "minimumReleaseAge": "7 days"
+    }
+  ]
 }
