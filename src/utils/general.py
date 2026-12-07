@@ -481,7 +481,7 @@ def read_file_text(source_file: str) -> str | None:
 # Matches an entire `<script …>…</script>` block (open tag with any attributes,
 # verbatim body, close tag).
 _VUE_SCRIPT_RE = re.compile(
-    r"""(<script\b(?:"[^"]*"|'[^']*'|[^>"'])*>)([\s\S]*?)(</script\b[^>]*>)""",
+    r"""(<script\b(?:"[^"]*"|'[^']*'|[^>"'])*>)([\s\S]*?)(</script(?:[\s/][^>]*)?>)""",
     re.IGNORECASE,
 )
 
