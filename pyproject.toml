@@ -21,6 +21,7 @@ dependencies = [
     "python-dotenv==1.2.4",
     "Requests==2.34.2",
     "tavily_python==0.8.5",
+    # Unpinned: graphifyy caps tree-sitter versions; uv.lock pins them (see renovate.json).
     "tree_sitter",
     "tree_sitter_go",
     "tree_sitter_javascript",
