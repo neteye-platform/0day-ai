@@ -46,6 +46,70 @@ from utils.languages import (
 )
 from utils.stats import _record_stat
 
+# Public API the `utils` package re-exports via `from .general import *`.
+__all__ = [
+    "COMPOSE_FILENAMES",
+    "MANIFEST_NAMES",
+    "append_note",
+    "boundary_deferred",
+    "build_container_members",
+    "build_images",
+    "build_networkx_graph",
+    "build_symbol_index",
+    "cache",
+    "cache_integration_auditor",
+    "cache_patcher",
+    "cache_reporter",
+    "cache_reviewer",
+    "cache_validator",
+    "clear_aggregate_caches",
+    "clear_feedback_dispatch_state",
+    "clear_warning_state",
+    "container_image_tag",
+    "cvss_gate_blocks",
+    "cvss_severity_label",
+    "cvss_v3_base_score",
+    "deduplicate_cves",
+    "discard_solo_pending",
+    "dispatch_claim_taken",
+    "ensure_sandbox_reachable",
+    "estimate_message_tokens",
+    "extract_container_artifacts",
+    "extract_imports",
+    "find_container_builds",
+    "find_unsupported_code_files",
+    "format_node_context",
+    "get_cached_graph_data",
+    "get_cached_symbol_index",
+    "get_container_artifacts_root",
+    "get_file_nodes_index",
+    "get_node_code",
+    "get_node_map",
+    "info_once",
+    "is_feedback_review",
+    "is_high_severity",
+    "is_node_worth_scanning",
+    "is_path_excluded",
+    "is_solo_validation",
+    "mark_solo_validation",
+    "merge_vulnerabilities",
+    "parse_call_target",
+    "peek_solo_pending",
+    "read_file_text",
+    "resolve_node_id",
+    "resync_sandbox",
+    "reviewer_cache_key",
+    "run_osv_scanner",
+    "run_osv_scanner_image",
+    "safe_cache_filename",
+    "scan_codebase_for_keywords",
+    "start_sandbox",
+    "take_dispatch_claim",
+    "take_feedback_dispatch",
+    "uses_namespace_in_ast",
+    "warning_once",
+]
+
 logger = logging.getLogger(__name__)
 
 
@@ -417,7 +481,7 @@ def read_file_text(source_file: str) -> str | None:
 # Matches an entire `<script …>…</script>` block (open tag with any attributes,
 # verbatim body, close tag).
 _VUE_SCRIPT_RE = re.compile(
-    r"""(<script\b(?:"[^"]*"|'[^']*'|[^>"'])*>)([\s\S]*?)(</script\s*>)""",
+    r"""(<script\b(?:"[^"]*"|'[^']*'|[^>"'])*>)([\s\S]*?)(</script(?:[\s/][^>]*)?>)""",
     re.IGNORECASE,
 )
 
@@ -1316,7 +1380,6 @@ def resolve_node_id(module, symbol, caller_node_id=None):
         # A pronoun missing class scope may still be a global helper
         # (e.g. ``parent::_n(...)``): fall through as moduleless.
         module = ""
-        lower_mod = ""
     elif lower_mod.startswith("$") and lower_mod not in _PRONOUN_MODULES:
         # Instance-variable receiver ($DB, $mail...): no file hint.
         module = ""
@@ -1751,6 +1814,7 @@ def _record_build_hash(kind: str, path: Path) -> None:
         stamp.parent.mkdir(parents=True, exist_ok=True)
         stamp.write_text(_build_definition_hash(kind, path))
     except OSError:
+        # A missing stamp only costs a rebuild on the next run.
         pass
 
 
@@ -2267,8 +2331,6 @@ def resync_sandbox(patched_files: list[str], sandbox_container: str | None) -> d
             note = "no running sandbox container to copy patched files into"
         if unresolved:
             note += f"; unmapped: {', '.join(unresolved)}"
-        if rebuilt:
-            note = "rebuilt image; " + note
     else:
         note = (
             "rebuilt image"
@@ -2753,6 +2815,7 @@ def _extract_container_export(
             try:
                 proc.kill()
             except OSError:
+                # The process already exited.
                 pass
 
     image_dir.mkdir(parents=True, exist_ok=True)
@@ -3102,7 +3165,7 @@ def cache(file: Path, action: str, content: dict | None = None) -> dict | None:
         content = {}
     if action == "read":
         if not file.exists():
-            return
+            return None
 
         try:
             with open(file, "r") as f:
@@ -3125,6 +3188,7 @@ def cache(file: Path, action: str, content: dict | None = None) -> dict | None:
 
     else:
         logger.error(f"Unknown action: {action}")
+    return None
 
 
 def _content_hash_cache(

@@ -595,7 +595,6 @@ class ToolLoopAgent:
         Fails open: any summarization error leaves the full history intact,
         subject only to the hard safety cap.
         """
-        messages_for_llm = full_messages
         updates: list = []
         did_compact = False
         hard_capped = False

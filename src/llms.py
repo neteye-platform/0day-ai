@@ -115,15 +115,15 @@ def invoke_structured_capped(llm, messages, description: str, agent: str = ""):
                 )
                 return None, capture.usage
             except LengthFinishReasonError:
-                if attempt == 2:
-                    logger.error(
-                        f"{description}: LLM hit its completion-token output cap twice; "
-                        "skipping this call to keep the run alive."
+                if attempt == 1:
+                    logger.warning(
+                        f"{description}: output cap reached, retrying the request once."
                     )
-                    return None, capture.usage
-                logger.warning(
-                    f"{description}: output cap reached, retrying the request once."
-                )
+        logger.error(
+            f"{description}: LLM hit its completion-token output cap twice; "
+            "skipping this call to keep the run alive."
+        )
+        return None, capture.usage
     finally:
         if agent:
             record_usage(agent, capture.usage)

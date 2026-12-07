@@ -213,6 +213,7 @@ class AttackerManager:
             )
             logger.info("Removed attacker container '%s'.", name)
         except (OSError, subprocess.SubprocessError, subprocess.TimeoutExpired):
+            # Best-effort teardown: the container may already be gone.
             pass
 
     def sweep_stale_containers(self) -> None:
@@ -261,6 +262,7 @@ class AttackerManager:
                     ", ".join(names),
                 )
         except (OSError, subprocess.SubprocessError, subprocess.TimeoutExpired):
+            # Best-effort sweep: docker may be absent; leftovers are swept next start.
             pass
 
     def _disable(self, reason: str):
@@ -304,6 +306,7 @@ class AttackerManager:
             if ATTACKER_DOCKERFILE.is_file():
                 digest.update(ATTACKER_DOCKERFILE.read_bytes())
         except OSError:
+            # Unreadable Dockerfile hashes as empty, which only forces a rebuild.
             pass
         return digest.hexdigest()
 
@@ -363,6 +366,7 @@ class AttackerManager:
         try:
             stamp.write_text(digest)
         except OSError:
+            # A missing stamp only costs a rebuild on the next run.
             pass
         return True
 
@@ -380,6 +384,7 @@ class AttackerManager:
                 timeout=30,
             )
         except (OSError, subprocess.SubprocessError, subprocess.TimeoutExpired):
+            # No stale container to replace, or docker will report the real error on run.
             pass
         # Bind-mount this validator's own host directory at the container's
         # workdir, so PoC files never leak between validators nor accumulate
