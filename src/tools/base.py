@@ -6,7 +6,7 @@ import threading
 from fnmatch import fnmatch
 from pathlib import Path
 from typing import Annotated, Any
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin
 
 import networkx as nx
 import requests
@@ -28,6 +28,7 @@ from schemas import (
     VulnerabilityDetailsInput,
     cwes,
 )
+from tools.origin import is_sandbox_origin
 from utils import (
     boundary_deferred,
     build_networkx_graph,
@@ -44,6 +45,27 @@ from utils import (
     reviewer_cache_key,
 )
 from utils.languages import MANIFEST_NAMES
+
+# Public API the `tools` package re-exports via `from .base import *`.
+__all__ = [
+    "VARIANT_RESULTS_CACHE_KEY",
+    "ask_for_context",
+    "find_in_container",
+    "get_definition",
+    "get_node_connections",
+    "get_path",
+    "get_vulnerability_details",
+    "list_container_artifacts",
+    "mark_validation_complete",
+    "propagate_validation_update",
+    "read_container_artifact",
+    "read_file",
+    "read_source_code",
+    "search_codebase",
+    "send_http_request",
+    "submit_evaluation",
+    "submit_integration_audit",
+]
 
 logger = logging.getLogger(__name__)
 
@@ -286,6 +308,7 @@ def list_container_artifacts() -> str:
                 try:
                     size = f" ({target.stat().st_size} bytes)"
                 except OSError:
+                    # Size is cosmetic; list the file without it.
                     pass
             lines.append(f"    rootfs/{rel}{size}")
         if len(extracted) > CONTAINER_ARTIFACT_MAX_SUMMARY_FILES:
@@ -661,43 +684,6 @@ def _extract_csrf_tokens(soup) -> dict:
     if csrf_param_name and "csrf-token" in tokens:
         tokens.setdefault(csrf_param_name, tokens["csrf-token"])
     return tokens
-
-
-_DEFAULT_PORTS = {"http": 80, "https": 443}
-
-
-def _origin_tuple(url) -> tuple[str, str, int] | None:
-    """Return ``(scheme, host, port)`` for an http(s) URL, or None when the URL
-    is not a plain, unambiguous http(s) origin.
-
-    User-info is rejected outright: ``http://127.0.0.1:8080@evil/`` shares a
-    string prefix with the sandbox URL but connects to ``evil``. Backslashes
-    and control characters are rejected too, since parsers disagree on them
-    and a mismatch between this check and the one Requests/Firefox apply is
-    exactly the bypass this guards against."""
-    if not isinstance(url, str) or any(c == "\\" or ord(c) < 33 for c in url):
-        return None
-    try:
-        parsed = urlparse(url)
-        scheme = (parsed.scheme or "").lower()
-        host = (parsed.hostname or "").lower()
-        port = parsed.port
-    except ValueError:
-        return None
-    if scheme not in _DEFAULT_PORTS or not host:
-        return None
-    if parsed.username is not None or parsed.password is not None:
-        return None
-    return scheme, host, port or _DEFAULT_PORTS[scheme]
-
-
-def is_sandbox_origin(url, sandbox_url) -> bool:
-    """True only when ``url`` has the same scheme, host and port as the sandbox.
-
-    Shared by the HTTP and browser tools (browser.py imports it lazily: this
-    module imports browser at load time)."""
-    target = _origin_tuple(url)
-    return target is not None and target == _origin_tuple(sandbox_url)
 
 
 class _OffOriginRedirect(requests.RequestException):

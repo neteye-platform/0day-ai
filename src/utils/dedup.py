@@ -769,6 +769,7 @@ def _embed_with_disk_cache(
                 cache_dir.mkdir(parents=True, exist_ok=True)
                 _cache_path(t).write_text(json.dumps({"embedding": vec}))
             except OSError:
+                # Cache write is best-effort; the embedding is still returned.
                 pass
 
         vecs = embedder.embed_batch([t for _, t in missing], on_result=_cache_one)

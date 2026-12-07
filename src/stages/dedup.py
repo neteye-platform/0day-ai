@@ -18,9 +18,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-import llms
 import settings
-from llms import get_llm, invoke_structured_capped
+from llms import get_config, get_llm, invoke_structured_capped
 from schemas import DEDUP_AGENT, DedupAgentOutput, cwes
 from state import MasterState
 from utils import cache, get_cached_graph_data, safe_cache_filename
@@ -180,7 +179,7 @@ def _group_fingerprint(group: dict) -> str:
     # truncated description), plus the judging model's identity — the DEDUP
     # agent's effective registry config, not the global default, so switching
     # its model/effort busts stale verdicts instead of silently reusing them.
-    judge_cfg = llms.get_config("dedup_agent")
+    judge_cfg = get_config("dedup_agent")
     payload = {
         "model": judge_cfg["model"],
         "reasoning_effort": judge_cfg["reasoning_effort"],

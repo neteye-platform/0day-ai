@@ -53,6 +53,7 @@ from langchain_core.tools import tool
 from langgraph.prebuilt import InjectedState
 
 import settings
+from tools.origin import is_sandbox_origin
 
 logger = logging.getLogger(__name__)
 
@@ -356,7 +357,6 @@ class BrowserSessionManager:
         another host after the initial navigate check. Inline schemes stay
         allowed so DOM tests that use data:/blob:/about: still work. Playwright
         invokes the handler on the browser thread that owns the context."""
-        from tools.base import is_sandbox_origin
 
         def _guard(route):
             url = route.request.url
@@ -569,9 +569,6 @@ def _url_from(state, url) -> tuple[str | None, str | None]:
         if not url.startswith("/"):
             url = f"/{url}"
         url = f"{sandbox_url}{url}"
-    # Lazy import: tools.base imports this module at load time.
-    from tools.base import is_sandbox_origin
-
     if not is_sandbox_origin(url, sandbox_url):
         return (
             None,

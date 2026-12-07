@@ -19,10 +19,11 @@ from typing import Any
 import yaml
 
 import settings
-import utils
 from llms import get_llm, invoke_tracked
 from utils import (
     COMPOSE_FILENAMES,
+    MANIFEST_NAMES,
+    cache,
     get_container_artifacts_root,
     is_path_excluded,
     safe_cache_filename,
@@ -543,7 +544,7 @@ def _collect_source() -> list[dict]:
             continue
         if scanned >= budget:
             break
-        if path.name in utils.MANIFEST_NAMES:
+        if path.name in MANIFEST_NAMES:
             continue
         if is_path_excluded(str(path)):
             continue
@@ -555,6 +556,7 @@ def _collect_source() -> list[dict]:
             try:
                 scanned += path.stat().st_size
             except OSError:
+                # Size only feeds the scan budget; skip it for an unreadable file.
                 pass
             continue
         lines_iter = _iter_lines(path)
@@ -877,7 +879,7 @@ def _llm_cache(candidates: list[dict]) -> tuple[list[dict] | None, bool]:
     cache_file = (
         settings.cache_dir / "credential_finder" / safe_cache_filename(f"{digest}.json")
     )
-    cached = utils.cache(cache_file, "read")
+    cached = cache(cache_file, "read")
     if cached and isinstance(cached.get("credentials"), list):
         from utils.stats import take_cached_usage
 
@@ -886,7 +888,7 @@ def _llm_cache(candidates: list[dict]) -> tuple[list[dict] | None, bool]:
     records, usage = _llm_normalize(candidates)
     if records is None:
         return None, False
-    utils.cache(cache_file, "write", {"credentials": records, "token_usage": usage})
+    cache(cache_file, "write", {"credentials": records, "token_usage": usage})
     return records, False
 
 

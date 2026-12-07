@@ -293,6 +293,7 @@ def init_usage_ledger(thread_id: str, fresh: bool) -> None:
                 try:
                     stale.unlink()
                 except OSError:
+                    # A stale ledger left behind is ignored by the new thread id.
                     pass
         _ledger_file = ledger
         if fresh or not ledger.exists():
@@ -340,6 +341,7 @@ def _start_agent_progress(total: int) -> str:
                     if time.time() - stale.stat().st_mtime > 86400:
                         stale.unlink()
                 except OSError:
+                    # Stale progress files are harmless; retry the cleanup next run.
                     pass
             _progress_file(progress_id).write_text(
                 json.dumps({"total": total, "completed": 0})
@@ -376,6 +378,7 @@ def _log_agent_completion(progress_id: str, agent_name: str, detail: str) -> Non
             else:
                 _progress_file(progress_id).write_text(json.dumps(progress))
         except OSError:
+            # Progress files are advisory; the in-memory state stays authoritative.
             pass
 
     logger.info(
