@@ -1,4 +1,4 @@
-FROM kalilinux/kali-rolling:amd64@sha256:ae9244481465ba9e9659cabbf9320419bfbe3ed6c4fe46581853ce2a792fc885
+FROM kalilinux/kali-rolling:amd64@sha256:799cd011e6bf314ad018aa7959b794adc5e1a7996a88f0014d9065573c50a6af
 
 # Dedicated attacker box for the validator agent. kali-linux-headless is the
 # Kali meta-package with the full tool surface minus the heavyweight
