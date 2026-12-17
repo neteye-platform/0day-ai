@@ -1,3 +1,5 @@
 # Allow root user for the attacker container
 DS-0002
 AVD-DS-0002
+# The attacker box only runs `sleep infinity` for the shell tools: no service to probe.
+DS-0026
